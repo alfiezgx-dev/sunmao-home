@@ -29,7 +29,7 @@ function cane(g,w,h){
    g.fillStyle=v;g.fillRect(-6,-3.1,12,6.2);g.restore()
  }
 }
-function makeChair(model){
+function makeChair(model,split=false){
  const wood=texture(1024,512,grain)
  const mat=(color,rough=.39,metal=.01,map=null)=>new T.MeshStandardMaterial({color,map,roughness:rough,metalness:metal})
  const red=mat(0xffe6de,.40,.01,wood),edge=mat(0xd2a696,.40,.01,wood),
@@ -38,7 +38,7 @@ function makeChair(model){
  straw=mat(0xffefcf,.74,.01,texture(256,256,cane)), black=mat(0x281309,.66),
  ribbon=mat(0xc22515,.63),jade=mat(0x068779,.25,.13)
  const paints=[0,1].map(n=>{let m=mat(0xfff9cd,.42,.15,texture(512,1024,g=>window.drawInlay&&drawInlay(g,n),false));m.transparent=true;m.depthWrite=false;m.alphaTest=.04;return m})
- let all=Array.from({length:6},()=>new T.Group()), group, bins
+ let all=Array.from({length:split?9:6},()=>new T.Group()), group, bins
  function start(i){group=all[i];bins=new Map()}
  function add(geo,m,x=0,y=0,z=0,axis=0,rotY=0,uv=1){
   if(rotY)geo.rotateY(rotY);geo.translate(x,y,z);if(geo.index)geo=geo.toNonIndexed()
@@ -88,14 +88,40 @@ function makeChair(model){
   let pts=Array.from({length:17},(_,i)=>v(i*.115-.92,6.315+.14*Math.sin(Math.PI*i/8),.307))
   line(pts,.015,brass);sphere(...v(0,6.32,.322),.083,gold)
  }
- const parts=[[0,2,4,5],[8,9,10,11],[1,3,6,7],[12],[13],[14]]
- for(let idx=0;idx<6;idx++){
-  start(idx)
-  for(let j of parts[idx]){
+ const parts=split?[[0,2,4,5],[9],[11],[8],[10],[1,3,6,7],[12],[13],[14]]:[[0,2,4,5],[8,9,10,11],[1,3,6,7],[12],[13],[14]]
+ for(let n=0;n<parts.length;n++){
+  let idx=split?[0,1,1,1,1,2,3,4,5][n]:n
+  start(n)
+  for(let j of parts[n]){
    const p=model.parts[j]
    for(let b of p.boxes){
     let [x,y,z,X,Y,Z]=b
     block((x+X)/2,(y+Y)/2,(z+Z)/2,X-x,Y-y,Z-z,j===13?edge:j===12||j===14?light:j<4?red:edge,p.axis)
+   }
+  }
+  // Thin dark linings inside the real cavities preserve legibility when
+  // ambient light reaches the whole model. They never cap the openings.
+  if(split&&(n===0||n===5)){
+   const sign=n===0?1:-1
+   for(const x of [-4,4])for(const [y,w,h,d] of [[6.39,.26,.64,.30],[3.1,.24,.36,.65]]){
+    const z=-sign*(3+d/2)
+    for(const k of [-1,1]){
+     block(x+k*w/2,y,z,.006,h,d,black)
+     block(x,y+k*h/2,z,w,.006,d,black)
+    }
+    block(x,y,-sign*(3+d),w,h,.007,black)
+   }
+  }
+  if(split&&(n===6||n===8)){
+   const sign=n===6?1:-1
+   const slots=n===6?[[0,7.62,1.5,.20,.30],[-4,7,.54,.54,.36],[4,7,.54,.54,.36]]:[[0,13.4,1.5,.20,.36],[-4,13.4,.44,.44,.36],[4,13.4,.44,.44,.36]]
+   for(const [x,y,w,d,h] of slots){
+    const k=x&&n===6?-1:sign,z=x&&n===6?3.5:-3.5
+    for(const j of [-1,1]){
+     block(x+j*w/2,y-k*h/2,z,.006,h,d,black)
+     block(x,y-k*h/2,z+j*d/2,w,h,.006,black)
+    }
+    block(x,y-k*h,z,w,.007,d,black)
    }
   }
   if(idx===0||idx===2){
@@ -110,7 +136,10 @@ function makeChair(model){
    }
    if(idx){block(0,2.38,z,4.4,.048,.52,brass);block(0,2.41,z,4.22,.024,.48,gold)}
   }
-  if(idx===1)for(let i of [-1,1])apron(true,i)
+  if(idx===1){
+   if(!split)for(let i of [-1,1])apron(true,i)
+   else if(n<3)apron(true,n===1?-1:1)
+  }
   if(idx===3){
    // The two through mortises stay open at the back edge.
    for(let i of [-1,1])for(let [h,r,m] of [[7.05,.063,dark],[7.17,.028,gold],[7.565,.06,light]]){
@@ -143,7 +172,7 @@ function makeChair(model){
     line([[i*1.126,7.8,-3.291],[i*1.126,13.27,-3.291]],.022,gold,1)
    }
    add(new T.PlaneGeometry(2.58,5.35),paints[0],0,10.51,-3.301,1,0,0)
-   add(new T.PlaneGeometry(2.58,5.35),paints[0],0,10.51,-3.699,1,Math.PI,0)
+   if(!split)add(new T.PlaneGeometry(2.58,5.35),paints[0],0,10.51,-3.699,1,Math.PI,0)
    for(let j=0;j<3;j++)line([[1.18,8.52+j*.37,-3.707],[.81-j*.04,8.49+j*.37,-3.707]],.014,light)
   }
   if(idx===5){
@@ -179,7 +208,7 @@ function makeChair(model){
   }
   end()
  }
- return {all,design(style){all[4].children.forEach(child=>{if(child.userData.ink)child.material=paints[style]})}}
+ return {all,design(style){all[split?7:4].children.forEach(child=>{if(child.userData.ink)child.material=paints[style]})}}
 }
 window.makeChair=makeChair
 })()

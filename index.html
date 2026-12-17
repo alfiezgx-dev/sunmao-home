@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#362317"><meta name="description" content="Put Grandma’s wooden chair back together after a journey across the ocean. A small, bilingual game about Chinese joinery and coming home.">
 <title>SUNMAO · A Seat for Grandma</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='5' fill='%23af351c'/%3E%3Cpath d='M6 13h12V6h6v7h12v10H24v13h-6V23H6z' fill='none' stroke='%23ffe9c2' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="hard.css?v=hard1">
 </head><body data-phase="home">
 <div id="sky" aria-hidden="true"><picture><source media="(max-aspect-ratio:1035/1000)" srcset="assets/garden-m.webp"><img id="garden" alt="" src="assets/garden.webp"></picture><picture><source media="(max-aspect-ratio:1035/1000)" srcset="assets/palace-m.webp"><img id="palace" alt="" src="assets/palace.webp"></picture></div>
 <div class="shade"></div><div id="dust"></div>
@@ -22,7 +22,7 @@
 <div class="kicker" id="chapter"></div>
 <h1 id="title"></h1>
 <p id="story"></p>
-<div class="startrow"><button id="begin" class="lacquer"></button><button id="startOver" class="bare" hidden></button></div>
+<div class="startrow"><div id="modes" role="group"><div class="switcher"><button id="easyMode"></button><button id="hardMode"></button></div><div id="modeNote"></div></div><div class="startButtons"><button id="begin" class="lacquer"></button><button id="startOver" class="bare" hidden></button></div></div>
 </section>
 <div class="orbit"><span data-icon="orbit"></span><span id="rotateLabel"></span></div>
 <section id="build" class="copy" hidden>
@@ -39,11 +39,39 @@
 <div id="glimmer" hidden></div>
 <div id="pointer" hidden></div>
 </main>
+<section id="bench" hidden>
+  <div id="hardbar"><div id="hardcount"></div><div id="hardsteps"></div>
+  <div id="hardtools">
+   <button id="backstep" data-icon="undo"></button><button id="clue" data-icon="light"></button>
+   <button id="recenter" data-icon="orbit"></button>
+  </div></div>
+  <div id="field">
+    <div id="baseShade"></div><canvas id="whole" tabindex="0" role="img"></canvas>
+    <canvas id="loupe" width="360" height="360" aria-hidden="true" hidden></canvas>
+    <div id="pin" hidden></div>
+    <div id="approach" hidden><svg width="35" height="22" viewBox="0 0 35 22"><path d="M2 11h29m-8-8 8 8-8 8" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div id="facing"><i>➜</i><span></span></div><div id="viewhint"></div>
+  </div>
+  <div id="resultbox" role="status" aria-live="polite"><div id="feedback"><b id="feedbackHead"></b><span id="feedbackBody"></span></div><button id="unblock" hidden></button></div>
+  <section id="benchintro">
+    <div class="kicker" id="introKicker"></div>
+    <h2 id="introTitle"></h2>
+    <p id="introText"></p>
+  </section>
+  <div id="console" hidden>
+    <div id="pieceHead"><b id="held"></b><button id="stow"></button></div>
+    <div class="inspect"><canvas id="focusWood" tabindex="0" role="img"></canvas>
+      <div id="rotators"><button id="roty"></button><button id="rotx"></button><button id="rotz"></button></div></div>
+    <div class="dirLabel"><b id="fromSide"></b><span id="directionNote"></span></div>
+    <div id="dirs" role="group"></div>
+    <button id="tryFit" class="lacquer"></button>
+  </div>
+  <div id="rack" role="group"></div>
+</section>
 <dialog id="modal"><div class="paper">
 <button class="x" id="close" data-icon="close"></button>
 <div id="content"></div></div></dialog>
 <script src="assets/three.min.js"></script>
 <script src="joinery.js"></script><script src="kitten.js"></script><script src="inlay.js"></script>
-<script src="chair.js"></script><script src="scene.js"></script><script src="music.js"></script>
-<script src="assets/views0.js"></script><script src="assets/views1.js"></script><script src="assets/views2.js"></script><script src="flat.js"></script><script src="game.js"></script>
+<script src="chair.js?v=hard1"></script><script src="scene.js"></script><script src="music.js"></script>
+<script src="assets/views0.js"></script><script src="assets/views1.js"></script><script src="assets/views2.js"></script><script src="flat.js"></script><script src="puzzle.js?v=hard1"></script><script src="software.js?v=hard1"></script><script src="benchview.js?v=hard1"></script><script src="hard.js?v=hard1"></script><script src="game.js?v=hard1"></script>
 </body></html>
