@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#362317"><meta name="description" content="Put Grandma’s wooden chair back together after a journey across the ocean. A small, bilingual game about Chinese joinery and coming home.">
+<title>SUNMAO · A Seat for Grandma</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='5' fill='%23af351c'/%3E%3Cpath d='M6 13h12V6h6v7h12v10H24v13h-6V23H6z' fill='none' stroke='%23ffe9c2' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head><body data-phase="home">
+<div id="sky" aria-hidden="true"><picture><source media="(max-aspect-ratio:1035/1000)" srcset="assets/garden-m.webp"><img id="garden" alt="" src="assets/garden.webp"></picture><picture><source media="(max-aspect-ratio:1035/1000)" srcset="assets/palace-m.webp"><img id="palace" alt="" src="assets/palace.webp"></picture></div>
+<div class="shade"></div><div id="dust"></div>
+<canvas id="art" tabindex="0" role="img"></canvas>
+<header>
+<button id="home" class="brand"><svg class="seal" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2" y="2" width="40" height="40" rx="4" fill="#9c2e19" stroke-width="1.5"/><path d="M8 8h10v9h-5V13M36 8H26v9h5v-4M7 22h12v14h-5V26H8v10m28-14H25v14h5V26h6v10M22 8v11"/></svg><span>SUNMAO</span></button>
+<nav>
+<button class="nav" id="theme" data-icon="mountain"><span id="themeLbl"></span></button>
+<button class="nav" id="sound" data-icon="mute"></button>
+<button class="nav" id="lang">中</button>
+<button class="nav" id="how" data-icon="help"></button>
+</nav></header>
+<main>
+<section id="welcome" class="copy">
+<div class="kicker" id="chapter"></div>
+<h1 id="title"></h1>
+<p id="story"></p>
+<div class="startrow"><button id="begin" class="lacquer"></button><button id="startOver" class="bare" hidden></button></div>
+</section>
+<div class="orbit"><span data-icon="orbit"></span><span id="rotateLabel"></span></div>
+<section id="build" class="copy" hidden>
+<div class="kicker" id="status"></div><div id="progress"></div>
+<div id="lines" aria-live="polite"><h2 id="task"></h2><p id="message"></p></div>
+<div class="tools">
+<button id="hint" class="tool" data-icon="light"></button>
+<button id="undo" class="tool" data-icon="undo"></button>
+<button id="camera" class="tool" data-icon="orbit"></button>
+</div></section>
+<div id="action" hidden><button id="flip" class="soft" hidden></button><button id="fit" class="lacquer"></button></div>
+<div id="tray" role="group" hidden></div>
+<div id="push" hidden><button class="soft" id="high"></button><button class="soft" id="low"></button></div>
+<div id="glimmer" hidden></div>
+<div id="pointer" hidden></div>
+</main>
+<dialog id="modal"><div class="paper">
+<button class="x" id="close" data-icon="close"></button>
+<div id="content"></div></div></dialog>
+<script src="assets/three.min.js"></script>
+<script src="joinery.js"></script><script src="kitten.js"></script><script src="inlay.js"></script>
+<script src="chair.js"></script><script src="scene.js"></script><script src="music.js"></script>
+<script src="assets/views0.js"></script><script src="assets/views1.js"></script><script src="assets/views2.js"></script><script src="flat.js"></script><script src="game.js"></script>
+</body></html>
