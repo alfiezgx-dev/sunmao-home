@@ -186,3 +186,4 @@ body.anim #art{cursor:default}
 #action{bottom:22.3%}
 #story,#message{font-size:clamp(11px,3.38vh,15px)}
 }
+.flat #art img{mask-image:linear-gradient(to right,transparent,#000 11%,#000 85%,transparent);-webkit-mask-image:linear-gradient(to right,transparent,#000 11%,#000 85%,transparent)}

@@ -98,7 +98,7 @@ function update(){
  document.documentElement.lang=zh?'zh-CN':'en'
  const win=phase==='win',home=phase==='home',play=phase==='build',test=phase==='test',N=names(),n=next()
  document.title=tr('一椅归家 · 榫卯','A Seat for Grandma · SUNMAO')
- label('art',tr('木椅三维视图，拖动旋转','Chair view. Drag or use arrow keys to rotate.'))
+ label('art',B.classList.contains('flat')?tr('木椅固定视图','Fixed chair view'):tr('木椅三维视图，拖动旋转','Chair view. Drag or use arrow keys to rotate.'))
  label('home',tr('回到首页，保留进度','Home and save progress'));label('lang',tr('Switch to English','切换至中文'))
  put('lang',tr('EN','中'));put('themeLbl',tr('换景','Scene'))
  label('theme',tr('换场景和纹样','Scenes & inlays'));label('how',tr('玩法与故事','How to play'));label('close',tr('关闭','Close'))
@@ -130,7 +130,7 @@ function update(){
  put('message',msg)
  $('lines').className=['early','noframe','noseat','lock','upside','blocked','tip'].includes(notice)?'error':''
  show('undo',play);show('hint',play);$('undo').disabled=on.length===1&&!selected
- if(B.classList.contains('flat')){label('art',tr('木椅固定视图','Fixed chair view'));put('rotateLabel',tr('简版 · 固定视角','Lite mode · Fixed view'));show('camera',false)}
+ if(B.classList.contains('flat'))show('camera',false)
  $('undo').classList.toggle('mark',notice==='lock')
  $('fit').innerHTML=tr('装入','Fit')+svg('arrow')
  show('flip',selected===3);$('flip').innerHTML=svg('flip')+tr('转半圈','Turn 180°')
