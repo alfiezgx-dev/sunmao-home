@@ -41,9 +41,58 @@ let hard=wantHard?wantHard==='hard':!!get('hardMode',false)
 const H=HardGame({model,tr,fx,get,save,svg,animate,lock,refresh,active:()=>phase==='hard',disabled:()=>busy,style:()=>dec,complete:()=>{
  phase='test';on=[0,1,2,3,4,5];V.reset();clear();refresh()
 }})
-function preferredSave(){return hard?H.hasSave():!!saved}
+const chapters=['chair','bed','balance']
+const incoming=new URLSearchParams(location.search).get('chapter')
+let section=chapters.includes(incoming)?incoming:'chair'
+const common={tr,fx,get,save,svg,animate,lock,refresh,disabled:()=>busy}
+const J=JourneyGame({...common,active:()=>phase==='bed',style:()=>dec,home:()=>openPage('balance')})
+const Q=BalanceGame({...common,active:()=>phase==='balance',home:()=>openPage('balance')})
+function preferredSave(){
+ if(section==='bed')return J.hasSave(hard)
+ if(section==='balance')return Q.hasSave(hard)
+ return hard?H.hasSave():!!saved
+}
+function keepChapterLink(){
+ try{
+  const url=new URL(location.href)
+  url.searchParams.set('chapter',section)
+  url.searchParams.set('mode',hard?'hard':'easy')
+  history.replaceState(history.state,'',url)
+ }catch{} // Local viewers can disallow changes to a file URL.
+}
+function openPage(p){
+ if(busy)return
+ fx('tap');section=p;keepChapterLink();J.reset()
+ restart()
+}
+function pages(){
+ const choices=tr(['木椅','折榻','权衡'],['Chair','Daybed','Balance'])
+ label('book',tr('选择章节','Choose a chapter'))
+ for(let [i,k] of ['cChair','cBed','cScale'].entries()){
+  const b=$(k)
+  b.setAttribute('aria-pressed',String(section===chapters[i]))
+  const won=get('solved.'+chapters[i]+(hard?'.hard':'.easy'),false)
+  b.innerHTML='<span aria-hidden="true">'+(won?'✓':['Ⅰ','Ⅱ','✧'][i])+'</span>'+choices[i]
+  label(k,choices[i]+(won?tr(' 已完成',' completed'):''))
+ }
+}
+function chapterHome(pending){
+ const bed=section==='bed'
+ put('chapter',bed?tr('第二章　·　远行','Chapter II  ·  On the road'):tr('番外　·　墨家工坊','Interlude  ·  Mohist workshop'))
+ $('title').innerHTML=bed?tr('一榻好梦','A Bedtime<br> Story'):tr('一杆知轻重','A Fine<br> Balance')
+ $('story').innerHTML=bed?tr('搬来美国的第一晚，外婆解开蓝布包。<br>“还记得这张榻吗？你小时候最爱躺在上面听故事。”','On our first night in America, Grandma unwraps the little bed where she used to tell me stories.'):tr('搬家前，外婆把三个包袱放在门前。<br>“都得带走。你猜猜，有多重？”','Before the move, Grandma sets three parcels by the door. “They’re all coming with us. Guess how heavy they are.”')
+ document.title=$('title').textContent+' · SUNMAO'
+ put('modeNote',bed?(hard?tr('自由拼装 · 辨认榫头，转动木料，两端试重','Match the joints, rotate each part and test both ends'):tr('展开折榻 · 装好六件木料，再试试两端','Open the frame, fit six pieces and test both ends')):(hard?tr('未知重量 · 选秤砣、找平衡、读出重量','Choose a weight, balance the beam and read the mass'):tr('三件行李 · 移动秤砣，让秤杆平衡','Three parcels · Slide the weight to balance the beam')))
+ $('begin').innerHTML=svg(pending?'play':'box')+(pending?tr('继续','Continue'):bed?tr('打开布包','Unwrap the bed'):tr('开始称重','Weigh a parcel'))
+ put('rotateLabel',bed?tr('拖动赏榻 · 双击复位','Drag to orbit · Double-tap to reset'):'')
+ label('bedPoster',tr('折榻三维视图，拖动旋转','Folding daybed. Drag to rotate.'))
+ if(!bed&&!$('scalePoster').childElementCount)$('scalePoster').innerHTML=Q.preview()
+}
 let delayRender=0
 function draw(extra={}){
+ if(phase==='home'&&section!=='chair'){if(section==='bed')J.poster();return}
+ if(phase==='bed'){J.draw();return}
+ if(phase==='balance'){Q.draw();return}
  if(phase==='hard'){H.draw();return}
  let playing=phase==='build'||phase==='test'
  let a={play:playing,on:playing?on:[0,1,2,3,4,5],dec,palace,selected,dist:1,showTarget:!!selected,lift:selected===3?1:0,turn:reversed?Math.PI:0,cat:phase==='win'?Math.max(0,(performance.now()-wonAt)/1000):null,...extra}
@@ -112,9 +161,16 @@ function update(){
  label('hint',tr('提示','Hint'));label('undo',tr('退一步','Undo'));label('camera',tr('复位视角','Reset view'))
  label('sound',sound?tr('静音','Mute'):tr('开启音乐和音效','Enable music & sound'))
  $('sound').setAttribute('aria-pressed',String(sound));$('sound').innerHTML=svg(sound?'music':'mute')
- show('bench',phase==='hard');show('art',phase!=='hard')
+ B.dataset.section=section
+ show('bench',phase==='hard');show('art',section==='chair'&&phase!=='hard')
+ show('journey',phase==='bed');show('scaleRoom',phase==='balance')
+ show('book',home);show('goBed',win)
+ show('bedPoster',home&&section==='bed');show('scalePoster',home&&section==='balance')
+ if(home)pages()
  show('modes',home);show('welcome',home||win);show('build',play||test);show('tray',play);show('action',play&&!!selected);show('push',test)
  put('rotateLabel',B.classList.contains('flat')?tr('简版 · 固定视角','Lite mode · Fixed view'):tr('拖动赏椅 · 双击复位','Drag to turn  ·  Double-tap to reset'))
+ if(phase==='bed'){document.title=tr('一榻好梦 · 远行','A Bedtime Story · SUNMAO');J.update();return}
+ if(phase==='balance'){document.title=tr('权衡 · 墨家工坊','A Fine Balance · SUNMAO');Q.update();return}
  if(phase==='hard'){H.update();return}
  if(home||win){
   let pending=preferredSave()
@@ -128,7 +184,10 @@ function update(){
   $('story').innerHTML=win?tr('“外婆，您的椅子拼好啦！”<br>“那我坐哪儿呀？”外婆笑了。<br>小橘猫又抢了她的老位子。','“Grandma, your chair is ready!”<br>“Then where do I sit?” she laughs. Marmalade got there first.'):tr('今晚是搬来美国的第一顿团圆饭。<br>外婆的老椅子，还在漂洋过海的木箱里。','Our first dinner in America is tonight. Grandma’s chair is still in pieces.')
   $('begin').innerHTML=svg(win?'flip':pending?'play':'box')+(win?tr('再拼一次','Play again'):pending?tr('继续拼装','Continue'):tr('打开木箱','Open the crate'))
   if(hard&&win)put('chapter',H.score())
+  $('goBed').innerHTML=tr('下一章 · 远行','Next · Daybed')+svg('arrow')
+  $('begin').className=win?'bare':'lacquer'
   show('startOver',win||pending);put('startOver',win?tr('回到首页','Back home'):tr('重新开始','Start over'))
+  if(section!=='chair')chapterHome(pending)
   return
  }
  put('status',test?tr('最后一步　·　试稳','Last step  ·  Balance'):tr('拼装　','Assembly  ')+String(on.length-1).padStart(2,'0')+' / 05')
@@ -170,6 +229,11 @@ function soundOn(v){sound=v;save('music',sound);SunSound.set(v);update()}
 async function begin(resume){
  if(busy)return
  if(sound)SunSound.set(true);fx('open');V.reset();clear()
+ if(section==='bed'||section==='balance'){
+  phase=section
+  const level=section==='bed'?J:Q
+  level.begin(!!resume,hard);refresh();return
+ }
  if(hard){
   phase='hard';H.begin(resume);if(phase==='hard')refresh()
   return
@@ -244,14 +308,17 @@ async function push(high){
  if(fail){lock(false);draw();return}
  notice='tested';update();fx('lock')
  await animate(650,()=>{})
+ save('solved.chair'+(hard?'.hard':'.easy'),true)
  if(hard)H.finished();else {saved=null;save('config',null)}clear();V.reset();phase='win';wonAt=performance.now();update();fx('win')
  await animate(1000,u=>draw({cat:reduced?2:u}))
  lock(false);wonAt=performance.now()-1000;draw()
 }
 setInterval(()=>{if(!B.classList.contains('flat')&&!document.hidden&&!busy&&phase==='win'&&!reduced&&!$('modal').open)draw()},65)
-for(let [id,v] of [['hardMode',true],['easyMode',false]])$(id).onclick=()=>{hard=v;save('hardMode',hard);fx('tap');update()}
+for(let [id,v] of [['hardMode',true],['easyMode',false]])$(id).onclick=()=>{hard=v;save('hardMode',hard);keepChapterLink();fx('tap');update()}
+$('goBed').onclick=()=>openPage('bed')
+for(let [i,k] of ['cChair','cBed','cScale'].entries())$(k).onclick=()=>openPage(chapters[i])
 $('begin').onclick=()=>begin(phase==='home'&&preferredSave())
-$('home').onclick=()=>{if(!busy){fx('tap');restart()}}
+$('home').onclick=()=>openPage(section)
 $('startOver').onclick=()=>{if(busy)return;if(phase==='win')restart();else begin(false)}
 $('lang').onclick=()=>{zh=!zh;save('zh',zh);update()}
 $('sound').onclick=()=>{soundOn(!sound);if(sound)fx('pick')}
@@ -267,7 +334,7 @@ function overlay(theme){
  if(busy)return
  let p=$('content'),m=$('modal')
  if(theme){
- p.innerHTML='<h2>'+tr('一窗两景','Set the scene')+'</h2><h3>'+tr('窗外','Setting')+'</h3><div class="choices">'+[0,1].map(i=>'<button id="s'+i+'"><img alt="" src="'+$(i?'palace':'garden').src+'">'+(i?tr('宫苑初雪','Palace snow'):tr('江南秋庭','Autumn garden'))+'</button>').join('')+'</div><h3>'+tr('椅背嵌金','Gilded inlay')+'</h3><div class="choices">'+[0,1].map(i=>'<button id="d'+i+'"><canvas width="512" height="1024"></canvas>'+(i?tr('金凤朝日','Phoenix'):tr('祥云玉莲','Clouds & lotus'))+'</button>').join('')+'</div><button class="lacquer" id="ok">'+tr('选好了','Done')+'</button>'
+ p.innerHTML='<h2>'+tr('一窗两景','Set the scene')+'</h2><h3>'+tr('窗外','Setting')+'</h3><div class="choices">'+[0,1].map(i=>'<button id="s'+i+'"><img alt="" src="'+$(i?'palace':'garden').src+'">'+(i?tr('宫苑初雪','Palace snow'):tr('江南秋庭','Autumn garden'))+'</button>').join('')+'</div><h3>'+tr('木作嵌金','Furniture inlay')+'</h3><div class="choices">'+[0,1].map(i=>'<button id="d'+i+'"><canvas width="512" height="1024"></canvas>'+(i?tr('金凤朝日','Phoenix'):tr('祥云玉莲','Clouds & lotus'))+'</button>').join('')+'</div><button class="lacquer" id="ok">'+tr('选好了','Done')+'</button>'
  function mark(){
    for(let [k,v] of [['s',+palace],['d',dec]])for(let i of [0,1]){
     $(k+i).classList.toggle('on',i===v);$(k+i).setAttribute('aria-pressed',String(i===v))
@@ -281,7 +348,7 @@ function overlay(theme){
  mark()
  }else{
  let h=tr(['漂洋过海','外婆带来的旧椅子没用一颗钉子。凸出的部分叫榫，凹进去的孔槽叫卯。试着让它们重新咬合。','从木箱里选一组，点「装入」。也可以把木料拖到椅子上。','拖动椅子查看榫眼。卡住时用灯泡找下一件，弯箭头可以退一步。','座面装反就转半圈。最后，试试往后推哪一处更稳。','返回首页会保留已拼进度。这里的木作和空载试推都经过简化，仅供游戏体验。','回到庭院'],['A chair from home','A wooden peg called a tenon fits into a matching socket called a mortise. This is sǔnmǎo, the joinery that holds Grandma’s chair together without nails.','Pick a piece and tap Fit, or drag it to the chair.','Drag to look around. The light bulb reveals the next piece. The curved arrow undoes a move.','Turn the seat if the holes face the wrong way. Finish with a gentle push.','Home saves your progress on this device when storage is available. The furniture and balance test are simplified for play.','Back to the game'])
- if(hard&&phase!=='win')h=H.help();else if(B.classList.contains('flat'))h[3]=tr('当前浏览器使用固定视图。灯泡提示下一件，弯箭头能退一步。','This browser uses a fixed view. Use the bulb for a hint and the curved arrow to undo.')
+ if(section==='bed')h=J.help();else if(section==='balance')h=Q.help();else if(hard&&phase!=='win')h=H.help();else if(B.classList.contains('flat'))h[3]=tr('当前浏览器使用固定视图。灯泡提示下一件，弯箭头能退一步。','This browser uses a fixed view. Use the bulb for a hint and the curved arrow to undo.')
  p.innerHTML='<h2>'+h[0]+'</h2><p>'+h[1]+'</p><ol><li>'+h.slice(2,5).join('</li><li>')+'</li></ol><small>'+h[5]+'</small><button class="lacquer" id="ok">'+h[6]+'</button>'
  }
  $('ok').onclick=()=>m.close();m.showModal();fx('tap')
@@ -317,6 +384,8 @@ art.onkeydown=e=>{
 }
 document.addEventListener('keydown',e=>{
  if(e.repeat||busy||$('modal').open)return
+ if(phase==='bed'){J.key(e);return}
+ if(phase==='balance'){Q.key(e);return}
  if(phase==='hard'){H.key(e);return}
  if(e.key==='Escape'&&selected){clear();refresh()}
  if(phase==='build'){

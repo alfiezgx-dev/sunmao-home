@@ -1,12 +1,29 @@
 /* CPU fallback for the orthographic workshop. Call paintSoftware(canvas, scene,
    camera) with a 2D canvas sized in pixels. The caller owns framing and input.
-   Uses the same mesh vertices, normals, UVs and CanvasTextures as WebGL. */
+   Uses the same vertices, normals, RGB colors, UVs and CanvasTextures as WebGL. */
 (function(T){
 'use strict'
 const textures=new WeakMap(), targets=new WeakMap()
 const view=new T.Matrix4(), clip=new T.Matrix4(), temp=new T.Matrix4(), normals=new T.Matrix3()
 const base=new T.Color(), glow=new T.Color()
 let vertices=new Float32Array(4096)
+// RGB attributes are linear. Interpolate fur markings in linear space before
+// converting to the canvas color space. Plain wood skips the lookup entirely.
+function channel(color,axis,a,b,c,f,g){
+ const x=color.getComponent(a,axis)
+ return encode(x+f*(color.getComponent(b,axis)-x)+g*(color.getComponent(c,axis)-x))
+}
+let srgb
+function encode(x){
+ if(!srgb){
+  srgb=new Float32Array(4097)
+  for(let i=0;i<srgb.length;i++){
+   const v=i/4096
+   srgb[i]=v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055
+  }
+ }
+ return srgb[Math.max(0,Math.min(4096,Math.round(x*4096)))]
+}
 // Downsample once per texture update. The grain and fine gold lines otherwise
 // alias as the surface turns nearly edge-on.
 function levels(map){
@@ -37,6 +54,7 @@ function drawMesh(t,o){
  const geo=o.geometry,m=o.material,attr=geo.attributes
  if(!m||!m.visible||m.opacity<=0||m.isShadowMaterial||!attr.position)return
  const P=attr.position.array,N=attr.normal?.array,U=attr.uv?.array,I=geo.index?.array
+ const color=m.vertexColors?attr.color:null
  const w=t.w,h=t.h,Z=t.depth,rgb=t.image.data,tex=m.map&&U?levels(m.map):null
  const need=attr.position.count*5
  if(vertices.length<need)vertices=new Float32Array(need+2048)
@@ -106,6 +124,10 @@ function drawMesh(t,o){
       alpha*=row.data[uv+3]/255
       if(alpha<=alphaTest)continue
       R=row.data[uv];G=row.data[uv+1];B=row.data[uv+2]
+    }else if(color){
+      R*=channel(color,0,ia,ib,ic,f,g0)
+      G*=channel(color,1,ia,ib,ic,f,g0)
+      B*=channel(color,2,ia,ib,ic,f,g0)
     }
     const light=h0+f*h1+g0*h2,spec=s+f*s1+g0*s2
     R=R*r*light+spec+er;G=G*g*light+spec*.86+eg;B=B*b*light+spec*.65+eb

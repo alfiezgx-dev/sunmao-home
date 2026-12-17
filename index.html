@@ -1,14 +1,16 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#362317"><meta name="description" content="Put Grandma’s wooden chair back together after a journey across the ocean. A small, bilingual game about Chinese joinery and coming home.">
+<meta name="theme-color" content="#362317"><meta name="description" content="Rebuild a family chair, unfold a lacquer daybed and weigh parcels. A bilingual game about Chinese joinery, ingenious machines and coming home.">
 <title>SUNMAO · A Seat for Grandma</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Crect width='42' height='42' rx='5' fill='%23af351c'/%3E%3Cpath d='M6 13h12V6h6v7h12v10H24v13h-6V23H6z' fill='none' stroke='%23ffe9c2' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="hard.css?v=hard1">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="hard.css?v=journey2">
+<link rel="stylesheet" href="journey.css?v=journey2"><link rel="stylesheet" href="balance.css?v=journey2">
 </head><body data-phase="home">
 <div id="sky" aria-hidden="true"><picture><source media="(max-aspect-ratio:1035/1000)" srcset="assets/garden-m.webp"><img id="garden" alt="" src="assets/garden.webp"></picture><picture><source media="(max-aspect-ratio:1035/1000)" srcset="assets/palace-m.webp"><img id="palace" alt="" src="assets/palace.webp"></picture></div>
 <div class="shade"></div><div id="dust"></div>
 <canvas id="art" tabindex="0" role="img"></canvas>
+<canvas id="bedPoster" hidden tabindex="0" role="img"></canvas><div id="scalePoster" aria-hidden="true" hidden></div>
 <header>
 <button id="home" class="brand"><svg class="seal" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2" y="2" width="40" height="40" rx="4" fill="#9c2e19" stroke-width="1.5"/><path d="M8 8h10v9h-5V13M36 8H26v9h5v-4M7 22h12v14h-5V26H8v10m28-14H25v14h5V26h6v10M22 8v11"/></svg><span>SUNMAO</span></button>
 <nav>
@@ -17,12 +19,13 @@
 <button class="nav" id="lang">中</button>
 <button class="nav" id="how" data-icon="help"></button>
 </nav></header>
+<div id="book" role="group"><button id="cChair"></button><button id="cBed"></button><button id="cScale"></button></div>
 <main>
 <section id="welcome" class="copy">
 <div class="kicker" id="chapter"></div>
 <h1 id="title"></h1>
 <p id="story"></p>
-<div class="startrow"><div id="modes" role="group"><div class="switcher"><button id="easyMode"></button><button id="hardMode"></button></div><div id="modeNote"></div></div><div class="startButtons"><button id="begin" class="lacquer"></button><button id="startOver" class="bare" hidden></button></div></div>
+<div class="startrow"><div id="modes" role="group"><div class="switcher"><button id="easyMode"></button><button id="hardMode"></button></div><div id="modeNote"></div></div><div class="startButtons"><button id="goBed" class="lacquer" hidden></button><button id="begin" class="lacquer"></button><button id="startOver" class="bare" hidden></button></div></div>
 </section>
 <div class="orbit"><span data-icon="orbit"></span><span id="rotateLabel"></span></div>
 <section id="build" class="copy" hidden>
@@ -67,11 +70,47 @@
   </div>
   <div id="rack" role="group"></div>
 </section>
+<section id="journey" hidden>
+ <div id="bedBar">
+   <div id="bedCount"></div><div id="bedPips"></div>
+   <button id="bUndo" data-icon="undo"></button><button id="bHint" data-icon="light"></button><button id="bReset" data-icon="orbit"></button>
+ </div>
+ <div id="bedStage">
+   <canvas id="bedScene" tabindex="0" role="img"></canvas>
+   <span id="bedRing" hidden></span>
+   <button id="bTag0"></button><button id="bTag1"></button>
+   <span id="bOrbit"></span>
+ </div>
+ <div id="bCopy">
+   <div id="bedChapter" class="kicker"></div>
+   <div id="bedNote" role="status" aria-live="polite">
+    <h2 id="bedTitle"></h2><p id="bedText"></p>
+   </div>
+   <div id="bedControls">
+    <div id="bSides"><button id="bSide0"></button><button id="bSide1"></button></div>
+    <div id="bActions">
+     <button id="wingBed"></button><button id="legBed"></button><button id="loadBed"></button>
+    </div>
+    <div id="bPiece" hidden>
+     <div><button id="dropBed"></button><button id="twistBed"></button></div>
+     <button id="placeBed" class="lacquer"></button>
+    </div>
+    <button id="fixBed" hidden></button>
+   </div>
+   <div id="wrapBed" hidden>
+    <button id="packBed" class="lacquer"></button>
+    <button id="toBalance" class="soft"></button>
+    <button id="replayBed" class="bare"></button>
+   </div>
+ </div>
+ <div id="bTray" role="group"></div>
+</section>
+<section id="scaleRoom" hidden></section>
 <dialog id="modal"><div class="paper">
 <button class="x" id="close" data-icon="close"></button>
 <div id="content"></div></div></dialog>
 <script src="assets/three.min.js"></script>
 <script src="joinery.js"></script><script src="kitten.js"></script><script src="inlay.js"></script>
-<script src="chair.js?v=hard1"></script><script src="scene.js"></script><script src="music.js"></script>
-<script src="assets/views0.js"></script><script src="assets/views1.js"></script><script src="assets/views2.js"></script><script src="flat.js"></script><script src="puzzle.js?v=hard1"></script><script src="software.js?v=hard1"></script><script src="benchview.js?v=hard1"></script><script src="hard.js?v=hard1"></script><script src="game.js?v=hard1"></script>
+<script src="chair.js?v=journey2"></script><script src="scene.js"></script><script src="music.js"></script>
+<script src="assets/views0.js"></script><script src="assets/views1.js"></script><script src="assets/views2.js"></script><script src="flat.js"></script><script src="puzzle.js?v=journey2"></script><script src="software.js?v=journey2"></script><script src="benchview.js?v=journey2"></script><script src="hard.js?v=journey2"></script><script src="fold.js?v=journey2"></script><script src="daybed.js?v=journey2"></script><script src="bedview.js?v=journey2"></script><script src="journey.js?v=journey2"></script><script src="balance.js?v=journey2"></script><script src="game.js?v=journey2"></script>
 </body></html>
